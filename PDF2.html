@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Invoice - Smart Pagination</title>
+    <style>
+        :root {
+            --page-width: 210mm;
+            --page-height: 297mm;
+            --page-padding: 4mm;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eee;
+            padding: 12px;
+        }
+
+        #printBtn {
+            margin-bottom: 12px;
+            padding: 6px 12px;
+            cursor: pointer;
+            background: #4a6ee0;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        #printBtn:hover {
+            background: #3a5ec0;
+        }
+
+        .page {
+            width: var(--page-width);
+            height: var(--page-height);
+            box-sizing: border-box;
+            padding: var(--page-padding);
+            margin: 0 auto 12px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            page-break-after: always;
+            -webkit-print-color-adjust: exact;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .invoice-header {
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        .company-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .invoice-title {
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+
+        .table-container {
+            margin-top: 8px;
+            flex-grow: 1;
+            overflow: hidden;
+            border: 1px solid black;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+        }
+
+        thead th {
+            padding: 6px;
+            text-align: left;
+            border-bottom: 1px solid black;
+            border-left: 1px solid black;
+        }
+
+        thead th:first-child {
+            border-left: none;
+        }
+
+        tbody td {
+            padding: 6px;
+            vertical-align: top;
+            border-bottom: 1px solid black;
+            border-left: 1px solid black;
+        }
+
+        tbody td:first-child {
+            border-left: none;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .page-footer {
+            padding: 0;
+            padding-top: 8px;
+            text-align: left;
+            background: white;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .thank-you {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 30px;
+            flex-shrink: 0;
+        }
+
+        .grand-total {
+            font-size: 16px;
+            color: #e74c3c;
+            margin-top: 5px;
+        }
+
+        .footer-content {
+            margin-top: auto;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .align-items-center {
+            align-items: center;
+        }
+
+        .flex-column {
+            flex-direction: column;
+        }
+
+        .justify-content-center {
+            justify-content: center;
+        }
+
+        .justify-content-space-between {
+            justify-content: space-between;
+        }
+
+        .align-items-end {
+            align-items: flex-end;
+        }
+
+        .align-self-end {
+            align-self: flex-end;
+        }
+
+        .display-center {
+            justify-content: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .f-8 {
+            font-size: 9px;
+            line-height: 12px;
+        }
+
+        .f-11 {
+            font-size: 11px;
+        }
+
+        .f-12 {
+            font-size: 12px;
+        }
+
+        .f-14 {
+            font-size: 14px;
+        }
+
+        .pb-12 {
+            padding-bottom: 12px;
+        }
+
+        .p-6 {
+            padding: 6px;
+        }
+
+        .border {
+            border: 1px solid black;
+        }
+
+        .border-top {
+            border-top: 1px solid black;
+        }
+
+        .border-left {
+            border-left: 1px solid black;
+        }
+
+        .border-right {
+            border-right: 1px solid black;
+        }
+
+        .border-bottom {
+            border-bottom: 1px solid black;
+        }
+
+        .opacity-0 {
+            opacity: 0;
+        }
+
+        .font-weight-bold {
+            font-weight: 700;
+        }
+
+        .text-align-left {
+            text-align: left;
+        }
+
+        .pl-5 {
+            padding-left: 5px;
+        }
+
+        .w-58 {
+            width: 58%;
+        }
+
+        .w-42 {
+            width: 42%;
+        }
+
+        .w-77 {
+            width: 77%;
+        }
+
+        .w-33 {
+            width: 33%;
+        }
+
+        .gap-8 {
+            gap: 8px;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        .line-height-16 {
+            line-height: 16px;
+        }
+
+        .no-details {
+            height: calc(100% - 18px);
+            display: flex;
+            text-align: left;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .no-title {
+            width: 90px;
+        }
+
+        .info-title {
+            width: 120px;
+            text-align: left;
+        }
+
+        .mb-5 {
+            margin-bottom: 5px;
+        }
+
+        .mb-4 {
+            margin-bottom: 4px;
+        }
+
+        .flex-1 {
+            flex: 1;
+        }
+
+        .text-nowrap {
+            text-wrap: nowrap;
+        }
+
+        .invoice-table {
+            font-size: 12px;
+        }
+
+        .w-50 {
+            width: 50%;
+        }
+
+        table,
+        th,
+        td {
+            border: none;
+            border-collapse: collapse;
+        }
+
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            #printBtn {
+                display: none;
+            }
+
+            .page {
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button id="printBtn" onclick="window.print()">Print Invoice</button>
+    <div id="pagesRoot"></div>
+
+    <script>
+        (function () {
+            const PAGE_HEIGHT_MM = 297;
+            const PAGE_PADDING_MM = 0;
+
+            const rowCount = 40;
+            const rowData = [];
+            let mainHeader = "";
+            let subtotal = 0, totaltax = 0;
+
+            // Generate sample data
+            for (let i = 1; i <= rowCount; i++) {
+                const qty = Math.ceil(Math.random() * 5);
+                const unit = Number((Math.random() * 1000 + 50).toFixed(2));
+                const tax = Number((unit * qty * 0.18).toFixed(2));
+                const line = Number((unit * qty + tax).toFixed(2));
+
+                subtotal += unit * qty;
+                totaltax += tax;
+                rowData.push({
+                    i, qty, unit, tax, line,
+                    desc: `Product / Service sample description Product ${i}`
+                });
+            }
+
+            const grandtotal = subtotal + totaltax;
+
+            function createPageNode() {
+                const page = document.createElement("div");
+                page.className = "page";
+
+                const header = document.createElement("div");
+                header.className = "invoice-header";
+                mainHeader = header.innerHTML = `
+                    <div class="d-flex justify-content-space-between f-11 pb-12">
+                        <div class="opacity-0">Original</div>
+                        <div>|| :SHREE GANESHAY NAMAH: ||</div>
+                        <div>Original</div>
+                    </div>
+
+                    <div class="d-flex justify-content-space-between f-14 gap-8">
+                        <div class="d-flex w-77 p-6 border align-items-center">
+                            <div>
+                                <img src="../images/logo.png" alt="" class="pl-8px" height="75">
+                            </div>
+                            <div class="text-align-left pl-5 f-11 line-height-16">
+                                <div class="f-14 font-weight-bold">R VENTURES LLP</div>
+                                <div class="normal">MQUIK, RS-122/5, FP-42, TP-5, VIJAYPATH CAMPUS, NEAR MILESTONE REGALIA APARTMENT, 2ND VIP ROAD, VESU - SUART - 395007, GUJARAT - INDIA</div>
+                                <div class="normal">GST NO : 24AAVFR4010N1ZV</div>
+                                <div class="normal">PAN : AAVFR4010N - MSME: UDYAM-GJ-22-0078478</div>
+                                <div class="normal">EMAIL : admin@mquik.in</div>
+                                <div class="normal">TOLL FREE NO. : 1800 123 555 000, +91 87585 55000</div>
+                            </div>
+                        </div>
+
+                        <div class="f-12 p-6 w-33 border f-11">
+                            <div class="f-14 font-weight-bold">PROFORMA INVOICE</div>
+                            <div class="no-details">
+                                <div class="d-flex"><div class="font-weight-bold no-title">ProForma No.</div>: <span class="flex-1 pl-5">MQ/PFI/25-26/0001</span></div>    
+                                <div class="d-flex"><div class="font-weight-bold no-title">Date</div>: <span class="flex-1 pl-5">04-10-2025</span></div>    
+                                <div class="d-flex"><div class="font-weight-bold no-title">Job No.</div>: <span class="flex-1 pl-5">MQ/JC/25-26/2124</span></div>    
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex border mt-8 f-12 p-6">
+                        <div class="w-58">
+                            <div class="d-flex mb-4"><div class="font-weight-bold info-title">Customer Name</div>: <span class="flex-1 text-align-left pl-5">MQ/PFI/25-26/0001</span></div>    
+                            <div class="d-flex mb-4"><div class="font-weight-bold info-title">Address</div>: <span class="flex-1 text-align-left pl-5">B-24 SARITA SO AMBATALAVADI</span></div>    
+                            <div class="d-flex mb-4"><div class="font-weight-bold info-title">GST No.</div>: <span class="flex-1 text-align-left pl-5">24AFMFS5032B1ZA</span></div>    
+                            <div class="d-flex"><div class="font-weight-bold info-title">Contact</div>: <span class="flex-1 text-align-left pl-5">9427622445</span></div>    
+                        </div>
+
+                        <div class="w-42">
+                            <div class="d-flex mb-4"><div class="font-weight-bold info-title">Veh No.</div>: <span class="flex-1 text-align-left pl-5">MQ/PFI/25-26/0001</span></div>    
+                            <div class="d-flex mb-4"><div class="font-weight-bold info-title">Vehicle</div>: <span class="flex-1 text-align-left pl-5">BMW 5-SERIES 523I PTL AT (AT) PTL</span></div>    
+                            <div class="d-flex mb-4"><div class="font-weight-bold info-title">KM</div>: <span class="flex-1 text-align-left pl-5">10</span></div>    
+                            <div class="d-flex mb-4"><div class="font-weight-bold info-title">Advisor</div>: <span class="flex-1 text-align-left pl-5">NIKETAN D. PATEL</span></div>    
+                            <div class="d-flex"><div class="font-weight-bold info-title">Advisor Mob. No.</div>: <span class="flex-1 text-align-left pl-5">9427622445</span></div>    
+                        </div>
+                    </div>
+                `;
+                page.appendChild(header);
+
+                const tableContainer = document.createElement("div");
+                tableContainer.className = "table-container";
+
+                const table = document.createElement("table");
+                table.className = "invoice-table";
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Description</th>
+                            <th class="text-nowrap">HSN / SKU</th>
+                            <th>Qty</th>
+                            <th class="text-nowrap">Unit Price</th>
+                            <th>Tax</th>
+                            <th class="text-nowrap">Line Total</th>
+                        </tr>
+                    </thead>
+                `;
+                const tbody = document.createElement("tbody");
+                table.appendChild(tbody);
+                tableContainer.appendChild(table);
+                page.appendChild(tableContainer);
+
+                return { page, table, tbody, tableContainer, header };
+            }
+
+            function createFooterNode() {
+                const f = document.createElement("div");
+                f.className = "page-footer";
+                f.innerHTML = `
+                    <div class="d-flex">
+                           <div class="d-flex flex-column font-8-px w-50 f-8 border-top border-left p-6">
+                                <div class="font-weight-bold">Important Information and Business Terms</div>
+                                <div><span class="font-weight-bold">Liability: </span>Our responsibility for vehicle/goods ceases
+                                    once they leave our premises.</div>
+                                <div><span class="font-weight-bold">Sales Policy: </span>Goods once sold are final and cannot be
+                                    returned or replaced.</div>
+                                <div><span class="font-weight-bold">Payment Terms: </span>All transactions are strictly on a
+                                    no-credit basis.</div>
+                                <div><span class="font-weight-bold">Warranty Claims: </span>Approval of any warranty claims is
+                                    subject to the policies of the respective parts/components manufacturers and at the
+                                    sole discretion of Mquik's management.</div>
+                                <div><span class="font-weight-bold">Jurisdiction: </span>Any disputes arising will be subject to the
+                                    jurisdiction of courts in Surat only. E&amp;OE</div>
+                                <div><span class="font-weight-bold">MSME Registration: </span>We are a registered MSME (Micro,
+                                    Small, and Medium Enterprise).</div>
+                            </div>
+
+                            <div class="d-flex justify-content-space-between font-8-px w-50 f-8 border-top border-right p-6">
+                                <div class="font-weight-bold align-self-end">Prepared By Sign.</div>
+                                <div class="font-weight-bold align-self-end">Store Incharge Sign.</div>
+                                <div class="font-weight-bold align-self-end">Advisor Sign.</div>
+                                <div class="font-weight-bold d-flex flex-column justify-content-space-between">
+                                  <div>For, R VENTURES LLP</div>
+                                  <div class="text-align-end">AUTHORIZED SIGN.</div>    
+                                </div>
+                            </div>
+                     </div>
+
+                            <div class="f-8 border p-6">
+                                <div><span>Prepared By :</span><span> MQ</span></div>
+                            </div>
+                `;
+                return f;
+            }
+
+            function createFooterPageNode() {
+                const page = document.createElement("div");
+                page.className = "page footer-page";
+
+                const header = document.createElement("div");
+                header.className = "invoice-header";
+                header.innerHTML = mainHeader
+                page.appendChild(header);
+
+                const footerContent = document.createElement("div");
+                footerContent.className = "footer-content";
+
+                const footer = createFooterNode();
+                footerContent.appendChild(footer);
+                page.appendChild(footerContent);
+
+                return page;
+            }
+
+            function createRowElement(obj) {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${obj.i}</td>
+                    <td>${obj.desc}</td>
+                    <td>SKU${1000 + obj.i}</td>
+                    <td style="white-space:nowrap">${obj.qty}</td>
+                    <td style="white-space:nowrap">₹${obj.unit.toFixed(2)}</td>
+                    <td style="white-space:nowrap">₹${obj.tax.toFixed(2)}</td>
+                    <td style="white-space:nowrap">₹${obj.line.toFixed(2)}</td>
+                `;
+                return tr;
+            }
+
+            const root = document.getElementById("pagesRoot");
+
+            // --- Create a test page to measure heights ---
+            const testPage = createPageNode();
+            document.body.appendChild(testPage.page);
+
+            const testRows = [];
+            for (let i = 0; i < rowCount; i++) {
+                const testRow = createRowElement(rowData[i]);
+                testPage.tbody.appendChild(testRow);
+                testRows.push(testRow);
+            }
+
+            const headerHeight = testPage.header.getBoundingClientRect().height;
+            const tableHeaderHeight = testPage.table.querySelector("thead").getBoundingClientRect().height;
+
+            let totalRowHeight = 0;
+            testRows.forEach((row) => totalRowHeight += row.getBoundingClientRect().height);
+            const rowHeight = totalRowHeight / testRows.length;
+
+            // Measure footer height dynamically
+            const tempFooter = createFooterNode();
+            document.body.appendChild(tempFooter);
+            const footerHeight = tempFooter.getBoundingClientRect().height;
+            document.body.removeChild(tempFooter);
+
+            document.body.removeChild(testPage.page);
+
+            const pageHeightPx = PAGE_HEIGHT_MM * 3.779527559;
+            const paddingPx = PAGE_PADDING_MM * 3.779527559 * 2;
+            const tableContainerMargin = 20;
+
+            const availableHeightRegular = pageHeightPx - paddingPx - headerHeight - tableContainerMargin;
+            const availableHeightLastPage = pageHeightPx - paddingPx - headerHeight - footerHeight - tableContainerMargin;
+
+            const contentHeightRegular = availableHeightRegular - tableHeaderHeight;
+            const contentHeightLastPage = availableHeightLastPage - tableHeaderHeight;
+
+            const rowsPerPageRegular = Math.floor(contentHeightRegular / rowHeight) - 1;
+            const rowsPerPageLast = Math.floor(contentHeightLastPage / rowHeight) - 2;
+
+            // --- Smart Pagination ---
+            const pages = [];
+            let remainingRows = [...rowData];
+            let pageNumber = 1;
+
+            while (remainingRows.length > 0) {
+                const isLastPage = remainingRows.length <= rowsPerPageLast;
+                const maxRowsThisPage = isLastPage ? rowsPerPageLast : rowsPerPageRegular;
+                const rowsToTake = Math.min(remainingRows.length, maxRowsThisPage);
+
+                const pageRows = remainingRows.splice(0, rowsToTake);
+
+                pages.push({
+                    rows: pageRows,
+                    hasFooter: isLastPage,
+                    isDedicatedFooterPage: false,
+                    pageNumber: pageNumber++,
+                });
+            }
+
+            if (pages.length > 0 && !pages[pages.length - 1].hasFooter) {
+                pages.push({
+                    rows: [],
+                    hasFooter: true,
+                    isDedicatedFooterPage: true,
+                    pageNumber: pageNumber++,
+                });
+            }
+
+            // --- Build Pages ---
+            pages.forEach((pageDataObj) => {
+                if (pageDataObj.isDedicatedFooterPage) {
+                    const footerPage = createFooterPageNode();
+                    root.appendChild(footerPage);
+                } else {
+                    const pageData = createPageNode();
+                    root.appendChild(pageData.page);
+
+                    pageDataObj.rows.forEach((row) => pageData.tbody.appendChild(createRowElement(row)));
+
+                    if (pageDataObj.hasFooter) {
+                        pageData.page.appendChild(createFooterNode());
+                    }
+                }
+            });
+
+        })();
+    </script>
+</body>
+
+</html>
