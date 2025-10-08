@@ -1,0 +1,15 @@
+capacitor 	
+
+rm -rf ios
+ npx cap add ios
+
+npm run build-staging
+
+npx cap copy
+
+npx capacitor-assets generate
+
+npx cap open ios
+
+npx cap run ios 
+com.yourname.mquikadmin.dev
