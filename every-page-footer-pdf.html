@@ -1,1 +1,790 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Guard Duty Report</title>
+    <style>
+        :root {
+            --page-width: 210mm;
+            --page-height: 297mm;
+            --page-padding: 4mm;
+            --navy: #0f3460;
+            --navy-light: #0f3460;
+            --accent-gold: #c9a84c;
+            --accent-blue: #4a90d9;
+            --text-light: #e8edf5;
+            --text-muted: #8a99b8;
+            --border-color: #dde3ef;
+            --row-even: #f7f6f2;
+            --day-bg: #fff8e6;
+            --day-text: #8a6200;
+            --day-border: #e8c84a;
+            --night-bg: #eef3ff;
+            --night-text: #2a4a9a;
+            --night-border: #7a9ce0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Playfair Display', serif";
+            background: #d0d5e0;
+            padding: 12px;
+        }
+
+
+        /* ===================== PAGE ===================== */
+        .page {
+            width: var(--page-width);
+            height: var(--page-height);
+            background: var(--navy);
+            box-sizing: border-box;
+            padding: 20px 0px 0px 20px;
+            margin: 0 auto 16px;
+            position: relative;
+            page-break-after: always;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        /* ===================== HEADER ===================== */
+        .invoice-header {
+            flex-shrink: 0;
+            box-sizing: border-box;
+            background: var(--navy);
+            border-radius: 4px 4px 0 0;
+            padding: 14px 18px 14px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-box {
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .company-info h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.2px;
+            line-height: 1.2;
+        }
+
+        .company-info .address {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            letter-spacing: 0.2px;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .header-right .official-label {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .header-right .report-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===================== INFO BAR ===================== */
+        .info-bar {
+            background: #15203d;
+            padding: 9px 18px;
+            display: flex;
+            align-items: center;
+            gap: 0;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .info-segment {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 16px 0 0;
+            margin-right: 16px;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 10px;
+        }
+
+        .info-segment:last-child {
+            border-right: none;
+            margin-right: 0;
+            padding-right: 0;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            font-size: 9px;
+        }
+
+        .info-value {
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        /* ===================== TABLE ===================== */
+        .table-container {
+            flex: 1;
+            overflow: visible;
+            border: none;
+            background-color: white;
+            margin: 0px;
+            padding: 18px 18px 0 18px;
+            min-height: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #1a1a2e;
+        }
+
+        thead th {
+            padding: 9px 10px;
+            text-align: left;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #a0aec8;
+            border: none;
+            background: #1a1a2e;
+        }
+
+        thead th:first-child {
+            width: 34px;
+            text-align: center;
+            border-radius: 0;
+        }
+
+        /* Month separator row */
+        .month-separator {
+            background: #f2eee6;
+        }
+
+        .month-separator td {
+            text-align: start !important;
+        }
+
+        .month-separator td {
+            padding: 8px 10px !important;
+            font-weight: 700;
+            font-size: 11px;
+            color: var(--navy);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        tbody td {
+            padding: 4px 10px;
+            font-size: 11.5px;
+            color: #2d3a56;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        tbody td:first-child {
+            text-align: center;
+            color: #8a99b8;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        tbody tr:nth-child(even):not(.month-separator) {
+            background-color: var(--row-even);
+        }
+
+        tbody tr:hover:not(.month-separator) {
+            background-color: #eef2fa;
+        }
+
+        /* Date cell */
+        .date-cell {
+            font-weight: 600;
+            color: #2a4a9a;
+            font-size: 11px;
+        }
+
+        /* Guard name with dot */
+        .guard-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .guard-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: #7c6fd4;
+        }
+
+        /* Shift badge */
+        .shift-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 9px;
+            border-radius: 5px;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .shift-day {
+            background: var(--day-bg);
+            color: var(--day-text);
+            border: 1px solid var(--day-border);
+        }
+
+        .shift-night {
+            background: var(--night-bg);
+            color: var(--night-text);
+            border: 1px solid var(--night-border);
+        }
+
+        .shift-default {
+            background: #f0f0f0;
+            color: #555;
+            border: 1px solid #ccc;
+        }
+
+        /* Time cell */
+        .time-cell {
+            font-variant-numeric: tabular-nums;
+            color: #3a4a6a;
+            font-size: 11px;
+        }
+
+        /* ===================== FOOTER ===================== */
+        .page-footer {
+            flex-shrink: 0;
+            box-sizing: border-box;
+            background-color: white;
+            width: 100%;
+            margin-top: 0;
+        }
+
+        .footer-name {
+            text-align: end;
+            color: gray;
+            font-size: 13px;
+            /* border-top: 1px solid var(--border-color); */
+            margin: 0 30px;
+            padding: 12px 0;
+            background: white;
+        }
+
+        /* ===================== PRINT ===================== */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .page {
+                margin: 0;
+                box-shadow: none;
+                border-radius: 0;
+                page-break-after: always;
+                overflow: visible;
+            }
+
+            .table-container {
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="pagesRoot"></div>
+
+    <script>
+
+        window.INVOICE_DATA = {
+            companyName: "Sunrise Apartments",
+            companyAddress: "123 Main Street, Mumbai, Maharashtra 400001",
+            reportTitle: "Guard Duty Report",
+            dateFrom: "01-03-2024",
+            dateTo: "31-05-2024",
+            logoBase64: "https://api.myresido.in/images/logo.png",
+            headers: ["Date", "Guard Name", "Shift", "Check In Time", "Check Out Time"],
+            items: [
+                { "Date": "01-03-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "02-03-2024", "Guard Name": "Suresh Patil", "Shift": "Night", "Check In Time": "08:00 PM", "Check Out Time": "06:00 AM" },
+                { "Date": "03-03-2024", "Guard Name": "Ramesh Singh", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "15-03-2024", "Guard Name": "Rajesh Kumar", "Shift": "Night", "Check In Time": "08:00 PM", "Check Out Time": "06:00 AM" },
+                { "Date": "20-03-2024", "Guard Name": "Suresh Patil", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "01-04-2024", "Guard Name": "Ramesh Singh", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "05-04-2024", "Guard Name": "Rajesh Kumar", "Shift": "Night", "Check In Time": "08:00 PM", "Check Out Time": "06:00 AM" },
+                { "Date": "10-04-2024", "Guard Name": "Suresh Patil", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "15-04-2024", "Guard Name": "Ramesh Singh", "Shift": "Night", "Check In Time": "08:00 PM", "Check Out Time": "06:00 AM" },
+                { "Date": "20-04-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "01-05-2024", "Guard Name": "Suresh Patil", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "05-05-2024", "Guard Name": "Ramesh Singh", "Shift": "Night", "Check In Time": "08:00 PM", "Check Out Time": "06:00 AM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "10-05-2024", "Guard Name": "Rajesh Kumar", "Shift": "Day", "Check In Time": "08:00 AM", "Check Out Time": "04:00 PM" },
+                { "Date": "31-05-2024", "Guard Name": "Suresh Patil", "Shift": "Night", "Check In Time": "08:00 PM", "Check Out Time": "06:00 AM" }
+            ]
+        };
+        window.__buildReport = function () {
+
+            // ================================
+            // 1. GET DATA
+            // ================================
+            let reportDataset;
+            const stored = window.INVOICE_DATA;
+
+            if (stored) {
+                try {
+                    reportDataset = typeof stored === "string" ? JSON.parse(stored) : stored;
+                    if (!reportDataset.items || !Array.isArray(reportDataset.items)) {
+                        console.error("Invalid data format: missing items array");
+                        return;
+                    }
+                } catch (e) {
+                    console.error("Failed to parse invoice data", e);
+                    return;
+                }
+            } else {
+                console.error("No INVOICE_DATA found on window");
+                return;
+            }
+
+            // ================================
+            // 2. HEADERS + ROW DATA
+            // ================================
+            const headers = reportDataset.headers || [];
+
+            const rowData = reportDataset.items.map((it, idx) => {
+                const obj = { i: it.srNo || (idx + 1) };
+                headers.forEach(h => { obj[h] = it[h] ?? ""; });
+                return obj;
+            });
+
+            // ================================
+            // 3. FORMAT DATE & EXTRACT MONTH FROM DD-MM-YYYY
+            // ================================
+            function formatDate(dateStr) {
+                if (!dateStr) return "";
+                const d = new Date(dateStr);
+                if (isNaN(d.getTime())) return dateStr;
+                const dd = String(d.getDate()).padStart(2, "0");
+                const mm = String(d.getMonth() + 1).padStart(2, "0");
+                const yy = String(d.getFullYear()).slice(-2);
+                return `${dd}-${mm}-${yy}`;
+            }
+
+            function getMonthYearFromDDMMYYYY(dateStr) {
+                if (!dateStr) return "";
+                const parts = dateStr.toString().split('-');
+                if (parts.length !== 3) return "";
+
+                const month = parseInt(parts[1], 10);
+                const year = parts[2].length === 2 ? '20' + parts[2] : parts[2];
+
+                if (isNaN(month) || month < 1 || month > 12) return "";
+
+                const months = ["January", "February", "March", "April", "May", "June",
+                    "July", "August", "September", "October", "November", "December"];
+                return `${months[month - 1]} ${year}`;
+            }
+
+            // ================================
+            // 4. GROUP ROWS BY MONTH
+            // ================================
+            const dateColumnName = headers.find(h => h.toLowerCase() === "date") || headers[0];
+
+            let groupedRows = [];
+            let currentMonth = null;
+            let rowCounter = 1;
+
+            rowData.forEach(row => {
+                const dateValue = row[dateColumnName];
+                const monthYear = getMonthYearFromDDMMYYYY(dateValue);
+
+                if (monthYear && monthYear !== currentMonth) {
+                    currentMonth = monthYear;
+                    groupedRows.push({
+                        isMonthSeparator: true,
+                        monthLabel: currentMonth
+                    });
+                }
+
+                row.i = rowCounter++;
+                groupedRows.push(row);
+            });
+
+            // ================================
+            // 5. LOGO
+            // ================================
+            const DEFAULT_LOGO = "https://api.myresido.in/images/logo.png";
+            const logoSrc = reportDataset.logoBase64 || DEFAULT_LOGO;
+
+            // ================================
+            // 6. GUARD DOT COLORS
+            // ================================
+            const GUARD_COLORS = ["#7c6fd4", "#e07c54", "#4a9a7c", "#d45c7c", "#5c8ad4", "#c9a84c"];
+            const guardColorMap = {};
+            let colorIndex = 0;
+
+            function getGuardColor(name) {
+                if (!guardColorMap[name]) {
+                    guardColorMap[name] = GUARD_COLORS[colorIndex % GUARD_COLORS.length];
+                    colorIndex++;
+                }
+                return guardColorMap[name];
+            }
+
+            groupedRows.forEach(row => {
+                if (!row.isMonthSeparator) {
+                    const guardName = row["Guard Name"] || row[headers[1]] || "";
+                    if (guardName) getGuardColor(guardName);
+                }
+            });
+
+            // ================================
+            // 7. SHIFT BADGE HELPER
+            // ================================
+            function shiftBadgeHtml(shiftValue) {
+                const val = (shiftValue || "").toString().trim().toUpperCase();
+                if (val === "DAY" || val === "DAY SHIFT") {
+                    return `<span class="shift-badge shift-day">✦ DAY</span>`;
+                } else if (val === "NIGHT" || val === "NIGHT SHIFT") {
+                    return `<span class="shift-badge shift-night">🌙 NIGHT</span>`;
+                } else {
+                    return `<span class="shift-badge shift-default">${shiftValue || "-"}</span>`;
+                }
+            }
+
+            // ================================
+            // 8. HEADER HTML
+            // ================================
+            function buildHeaderHTML() {
+                return `
+                    <div class="header-left">
+                        <div class="logo-box">
+                            <img src="${logoSrc}" alt="Logo" onerror="this.style.display='none'">
+                        </div>
+                        <div class="company-info">
+                            <h1>${reportDataset.companyName || 'Society Name'}</h1>
+                            <div class="address">${reportDataset.companyAddress || ''}</div>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <div class="official-label">Official Document</div>
+                        <div class="report-title">${reportDataset.reportTitle || 'Report'}</div>
+                    </div>
+                `;
+            }
+
+            // ================================
+            // 9. INFO BAR HTML
+            // ================================
+            function buildInfoBarHTML(pageNum, totalPages) {
+                const actualDataRows = groupedRows.filter(r => !r.isMonthSeparator);
+                return `
+                    <div class="info-segment">
+                        <span class="info-label">From</span>
+                        <span class="info-value">${formatDate(reportDataset.dateFrom)}</span>
+                    </div>
+                    <div class="info-segment">
+                        <span class="info-label">To</span>
+                        <span class="info-value">${formatDate(reportDataset.dateTo)}</span>
+                    </div>
+                    <div class="info-segment">
+                        <span class="info-label">Total Records</span>
+                        <span class="info-value">${actualDataRows.length}</span>
+                    </div>
+                    <div class="info-segment">
+                        <span class="info-label">Page</span>
+                        <span class="info-value">${pageNum} of ${totalPages}</span>
+                    </div>
+                `;
+            }
+
+            // ================================
+            // 10. PAGE FACTORY
+            // ================================
+            function createPageNode(pageNum, totalPages) {
+                const page = document.createElement("div");
+                page.className = "page";
+
+                const header = document.createElement("div");
+                header.className = "invoice-header";
+                header.innerHTML = buildHeaderHTML();
+                page.appendChild(header);
+
+                const infoBar = document.createElement("div");
+                infoBar.className = "info-bar";
+                infoBar.innerHTML = buildInfoBarHTML(pageNum, totalPages);
+                page.appendChild(infoBar);
+
+                const tableContainer = document.createElement("div");
+                tableContainer.className = "table-container";
+
+                const table = document.createElement("table");
+                table.className = "invoice-table";
+
+                const thead = document.createElement("thead");
+                const headerRow = document.createElement("tr");
+                headerRow.innerHTML = `<th>#</th>${headers.map(h => `<th>${h}</th>`).join("")}`;
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement("tbody");
+                table.appendChild(tbody);
+                tableContainer.appendChild(table);
+                page.appendChild(tableContainer);
+
+                return { page, table, tbody, tableContainer, header };
+            }
+
+            function createFooterNode() {
+                const f = document.createElement("div");
+                f.className = "page-footer";
+                f.innerHTML = `<div class="footer-name">Powered by MyResido</div>`;
+                return f;
+            }
+
+            // ================================
+            // 11. ROW FACTORY
+            // ================================
+            function createRowElement(obj) {
+                if (obj.isMonthSeparator) {
+                    const tr = document.createElement("tr");
+                    tr.className = "month-separator";
+                    const td = document.createElement("td");
+                    td.colSpan = headers.length + 1;
+                    td.textContent = obj.monthLabel;
+                    tr.appendChild(td);
+                    return tr;
+                }
+
+                const tr = document.createElement("tr");
+
+                // Serial number cell
+                const snTd = document.createElement("td");
+                snTd.textContent = obj.i;
+                tr.appendChild(snTd);
+
+                headers.forEach(h => {
+                    const td = document.createElement("td");
+                    const val = obj[h] ?? "";
+                    const hLower = h.toLowerCase().replace(/\s+/g, "");
+
+                    if (hLower === "date") {
+                        td.className = "date-cell";
+                        td.textContent = val;
+                    } else if (hLower === "guardname" || hLower === "guard") {
+                        const color = getGuardColor(val);
+                        td.innerHTML = `
+                            <div class="guard-cell">
+                                <span class="guard-dot" style="background:${color}"></span>
+                                ${val}
+                            </div>
+                        `;
+                    } else if (hLower === "shift") {
+                        td.innerHTML = shiftBadgeHtml(val);
+                    } else if (hLower === "checkintime" || hLower === "checkin" || hLower === "check in" || hLower === "check in time") {
+                        td.className = "time-cell";
+                        td.textContent = val;
+                    } else if (hLower === "checkouttime" || hLower === "checkout" || hLower === "check out" || hLower === "check out time") {
+                        td.className = "time-cell";
+                        td.textContent = val;
+                    } else {
+                        td.textContent = val;
+                    }
+
+                    tr.appendChild(td);
+                });
+
+                return tr;
+            }
+
+            // ================================
+            // 12. ROOT CHECK
+            // ================================
+            const root = document.getElementById("pagesRoot");
+            if (!root) {
+                console.error("[TEMPLATE] pagesRoot not found");
+                return;
+            }
+
+            root.innerHTML = "";
+
+            // ================================
+            // 13. HEIGHT CALCULATION
+            // ================================
+            const PAGE_HEIGHT_MM = 297;
+            const PAGE_PADDING_MM = 4;
+
+            // Create a hidden test page to measure accurately
+            const testPage = createPageNode(1, 1);
+            testPage.page.style.position = "absolute";
+            testPage.page.style.left = "-9999px";
+            testPage.page.style.top = "-9999px";
+            document.body.appendChild(testPage.page);
+
+            // Add all rows to test page to get accurate measurements
+            const allTestRows = [];
+            groupedRows.forEach(row => {
+                const testRow = createRowElement(row);
+                testPage.tbody.appendChild(testRow);
+                allTestRows.push(testRow);
+            });
+
+            // Get measurements after DOM is ready
+            setTimeout(() => {
+                const headerHeight = testPage.header.getBoundingClientRect().height;
+                const infoBarEl = testPage.page.querySelector(".info-bar");
+                const infoBarHeight = infoBarEl ? infoBarEl.getBoundingClientRect().height : 0;
+                const tableHeaderHeight = testPage.table.querySelector("thead").getBoundingClientRect().height;
+
+                let totalRowHeight = 0;
+                allTestRows.forEach(row => totalRowHeight += row.getBoundingClientRect().height);
+                const rowHeight = allTestRows.length > 0 ? totalRowHeight / allTestRows.length : 30;
+
+                const tempFooter = createFooterNode();
+                document.body.appendChild(tempFooter);
+                const footerHeight = tempFooter.getBoundingClientRect().height;
+                document.body.removeChild(tempFooter);
+
+                document.body.removeChild(testPage.page);
+
+                const pageHeightPx = PAGE_HEIGHT_MM * 3.779527559;
+                const paddingPx = PAGE_PADDING_MM * 3.779527559 * 2;
+
+                const fixedElementsHeight = headerHeight + infoBarHeight + tableHeaderHeight + footerHeight + 15;
+                const availableForRows = pageHeightPx - paddingPx - fixedElementsHeight;
+
+                const rowsPerPage = Math.max(1, Math.floor(availableForRows / rowHeight));
+
+                // ================================
+                // 14. PAGINATION - ALL PAGES HAVE FOOTER
+                // ================================
+                const pages = [];
+                let remainingRows = [...groupedRows];
+                let pageNumber = 1;
+                const totalPagesCount = Math.ceil(remainingRows.length / rowsPerPage);
+
+                while (remainingRows.length > 0) {
+                    const rowsToTake = Math.min(remainingRows.length, rowsPerPage);
+                    const pageRows = remainingRows.splice(0, rowsToTake);
+
+                    pages.push({
+                        rows: pageRows,
+                        pageNumber: pageNumber++
+                    });
+                }
+
+                // ================================
+                // 15. RENDER PAGES WITH FOOTERS
+                // ================================
+                pages.forEach((pageDataObj) => {
+                    const pageData = createPageNode(pageDataObj.pageNumber, totalPagesCount);
+                    root.appendChild(pageData.page);
+
+                    pageDataObj.rows.forEach(row => {
+                        pageData.tbody.appendChild(createRowElement(row));
+                    });
+
+                    // Add footer to every page
+                    pageData.page.appendChild(createFooterNode());
+                });
+
+                document.documentElement.setAttribute("data-pdf-ready", "true");
+            }, 100);
+        };
+    </script>
+
+    <script>
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", function () { window.__buildReport(); });
+        } else {
+            window.__buildReport();
+        }
+    </script>
+
+</body>
+
+</html>
